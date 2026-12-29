@@ -1,191 +1,142 @@
-# Edge-Enabled IoMT Heart Disease Detection Using Federated Learning
+# Edge-Enabled IoMT Heart Disease Detection
 
-An Edge-Enabled Internet of Medical Things (IoMT) system that leverages Federated Learning to predict heart disease while preserving patient data privacy. The system enables multiple distributed healthcare clients to collaboratively train a global machine learning model without sharing their raw medical datasets.
+A complete MVP demonstrating **Federated Learning** for privacy-preserving heart disease prediction using the UCI Heart Disease dataset.
 
-## Project Overview
+## 🌟 Features
 
-Heart disease is one of the major global health challenges, making early detection and prediction essential.
+- **🔒 Privacy-Preserving**: No central database - patient data stays on edge devices
+- **🤖 Federated Learning**: Flower-based FL with FedAvg aggregation
+- **🧠 AI Suggestions**: Groq-powered health recommendations
+- **📊 Real-time Visualization**: Live training metrics with WebSocket updates
+- **🎨 Modern UI**: Next.js + Tailwind CSS with elegant design
 
-Traditional machine learning approaches require collecting medical data from different healthcare institutions at a centralized location, creating potential privacy and security concerns.
+## 📋 Prerequisites
 
-This project addresses these challenges by implementing a **Federated Learning-based Heart Disease Detection System** using the Federated Averaging (FedAvg) algorithm.
+- Python 3.10+
+- Node.js 18+
+- Groq API Key (optional, for AI suggestions)
 
-Multiple simulated healthcare clients independently train local models using their respective datasets. Instead of transferring sensitive patient information, only trained model weights are shared with a central federated server, which aggregates them to improve the global prediction model.
+## 🚀 Quick Start
 
-A web-based dashboard provides visualization of federated training, client performance, global model accuracy and prediction results.
+### 1. Install Dependencies
 
-## Project Objectives
+```powershell
+# Clone and navigate
+cd c:\Users\siddi\Videos\IOMT
 
-- Develop a privacy-preserving heart disease prediction system.
-- Implement Federated Learning across multiple distributed clients.
-- Apply the Federated Averaging (FedAvg) algorithm for model aggregation.
-- Avoid transferring raw patient data between clients and the central server.
-- Provide a web-based interface for monitoring training performance.
-- Enable heart disease risk prediction using clinical parameters.
+# Install Python dependencies
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 
-## System Architecture
-
-The proposed architecture consists of three major components:
-
-1. **Client Devices:** Simulated healthcare institutions that maintain local datasets and independently train machine learning models.
-2. **Federated Server:** Collects model weights from participating clients and aggregates them using FedAvg to generate an improved global model.
-3. **Web Application:** Provides dashboards for monitoring training rounds, model performance and heart disease predictions.
-
-### Federated Learning Workflow
-
-```text
-       Client 1          Client 2          Client 3
-          |                 |                 |
-     Local Dataset     Local Dataset     Local Dataset
-          |                 |                 |
-     Local Training    Local Training    Local Training
-          |                 |                 |
-     Model Weights     Model Weights     Model Weights
-          |                 |                 |
-          +-----------------+-----------------+
-                            |
-                     Federated Server
-                            |
-                     FedAvg Algorithm
-                            |
-                     Global Model
-                            |
-                Distribute Global Weights
-                            |
-                  Multiple Training Rounds
-                            |
-                   Final Global Model
-                            |
-                  Heart Disease Prediction
-                            |
-                     Web Dashboard
+# Install frontend dependencies
+cd frontend
+npm install
+npm run dev
 ```
 
-## Technologies Used
+### 2. Download Dataset
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend and machine learning logic |
-| PyTorch | Neural network development and training |
-| FastAPI | Federated server REST API |
-| Next.js | Frontend application |
-| React.js | User interface development |
-| Kaggle Heart Disease Dataset | Medical dataset for model training |
-| Federated Averaging (FedAvg) | Global model aggregation |
+Download the [UCI Heart Disease Cleveland dataset](https://www.kaggle.com/datasets/cherngs/heart-disease-cleveland-uci) and save `heart.csv` to:
+```
+dataset/heart.csv
+```
 
-## Methodology
+Then split the dataset:
+```powershell
+python dataset/split_dataset.py
+```
 
-The system follows a distributed Federated Learning approach.
+### 3. Configure Environment (Optional)
 
-### 1. Client Initialization
-- Three simulated healthcare clients are initialized.
-- Each client maintains its own local dataset.
-- A copy of the global model is distributed to participating clients.
+For AI health suggestions, create `.env` file:
+```powershell
+cp .env.example .env
+# Edit .env and add your GROQ_API_KEY
+```
 
-### 2. Local Model Training
-- Each client trains its local neural network using its own dataset.
-- Local training is performed independently.
-- Raw patient data remains within the respective client.
+### 4. Start All Services (6 Terminals)
 
-### 3. Model Weight Transmission
-- Clients send their updated model weights to the federated server.
-- Only model parameters are transmitted instead of raw medical records.
+| Terminal | Command | Description |
+|----------|---------|-------------|
+| 1 | `python server/server.py` | FL Server (port 8080) |
+| 2 | `python clients/client.py --client_id C001` | Client 1 |
+| 3 | `python clients/client.py --client_id C002` | Client 2 |
+| 4 | `python clients/client.py --client_id C003` | Client 3 |
+| 5 | `uvicorn backend.main:app --reload --port 8000` | FastAPI Backend |
+| 6 | `cd frontend && npm run dev` | Next.js Frontend |
 
-### 4. Federated Aggregation
-- The server aggregates the received model weights using Federated Averaging.
-- The aggregated weights are used to update the global model.
+### 5. Open Browser
 
-The FedAvg algorithm is represented as:
+- **Home**: http://localhost:3000
+- **Simulation**: http://localhost:3000/simulation
+- **Prediction**: http://localhost:3000/prediction
+- **API Docs**: http://localhost:8000/docs
 
-**W(global) = Σ (nᵢ / n) × Wᵢ**
+## 📂 Project Structure
 
-Where:
+```
+IOMT/
+├── server/
+│   ├── model.py          # PyTorch neural network
+│   ├── server.py         # Flower FL server
+│   ├── aggregation.py    # FedAvg implementation
+│   └── global_model/     # Trained model storage
+│
+├── clients/
+│   ├── client.py         # Flower FL client
+│   ├── C001/local_data.csv
+│   ├── C002/local_data.csv
+│   └── C003/local_data.csv
+│
+├── dataset/
+│   ├── heart.csv         # Original dataset
+│   └── split_dataset.py  # Dataset splitter
+│
+├── backend/
+│   ├── main.py           # FastAPI app
+│   ├── load_model.py     # Model loader
+│   └── groq_service.py   # AI suggestions
+│
+├── frontend/
+│   └── src/app/
+│       ├── page.tsx              # Home
+│       ├── simulation/page.tsx   # Training dashboard
+│       ├── prediction/page.tsx   # Risk prediction
+│       └── components/           # UI components
+│
+└── requirements.txt
+```
 
-- W(global) = Aggregated global model weights.
-- Wᵢ = Model weights received from client i.
-- nᵢ = Number of training samples at client i.
-- n = Total number of training samples across all clients.
+## 🔄 How It Works
 
-### 5. Global Model Updates
-- The updated global model is distributed back to participating clients.
-- The process continues across multiple communication rounds.
-- The final global model is used for heart disease risk prediction.
+1. **Server starts** with random model weights (fresh each time)
+2. **Clients connect** and receive global weights
+3. **Local training** on each client's private dataset
+4. **Weights aggregation** using FedAvg
+5. **Repeat** for 5 rounds with 30s delays
+6. **Prediction** using the trained global model
 
-## Experimental Results
+## 🔐 Privacy Statement
 
-The federated learning system was evaluated using three simulated clients across five training rounds.
+> Raw patient data remains stored locally on edge devices. Only model parameters are shared during federated training.
 
-### Global Model Performance
+## 📊 API Endpoints
 
-| Training Round | Global Accuracy | Training Loss |
-|---|---:|---:|
-| Round 1 | 52.7% | 0.6913 |
-| Round 2 | 77.6% | 0.6681 |
-| Round 3 | 81.9% | 0.6450 |
-| Round 4 | 82.7% | 0.6165 |
-| Round 5 | 83.1% | 0.6003 |
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/predict` | POST | Heart disease prediction |
+| `/metrics` | GET | Current training metrics |
+| `/metrics/history` | GET | All rounds history |
+| `/suggestions` | POST | AI health suggestions |
+| `/client-suggestions` | POST | Client training insights |
+| `/ws` | WebSocket | Real-time updates |
 
-### Key Observations
+## 🛠 Tech Stack
 
-- Achieved a final global model accuracy of **83.1%**.
-- Global accuracy improved from 52.7% to 83.1% over five training rounds.
-- Training loss decreased from 0.6913 to 0.6003.
-- Three distributed clients participated in federated training.
-- Client datasets remained local throughout the training process.
-- The global model was used for heart disease risk prediction.
+- **Backend**: PyTorch, Flower, FastAPI, Groq
+- **Frontend**: Next.js 15, React, Tailwind CSS, Recharts
+- **Data**: UCI Heart Disease Dataset (Kaggle)
 
-## Heart Disease Prediction
+## 📝 License
 
-The final global model accepts clinical parameters through the web application to generate a binary heart disease risk prediction.
-
-The input parameters include:
-
-- Age
-- Sex
-- Resting blood pressure
-- Serum cholesterol level
-- Maximum heart rate achieved
-- Chest pain type
-- ECG results
-
-The prediction is generated using the aggregated global model.
-
-## Privacy and Security
-
-One of the primary objectives of this project is protecting sensitive medical information.
-
-The implemented federated learning approach:
-
-- Keeps raw patient datasets on individual client devices.
-- Shares model weights instead of raw patient records.
-- Enables collaborative model training across distributed clients.
-- Reduces the need for centralized medical data collection.
-
-**Note:** Federated Learning reduces direct raw-data sharing but does not independently guarantee complete privacy or regulatory compliance. Additional security mechanisms such as differential privacy and secure aggregation can further strengthen the system.
-
-## Future Enhancements
-
-- Integration with real-time IoMT wearable devices.
-- Implementation of differential privacy techniques.
-- Secure aggregation protocols for additional data protection.
-- Deployment across actual healthcare institutions.
-- Support for additional distributed healthcare clients.
-- Improvements in model accuracy and prediction performance.
-
-## Contributor
-
-Developed as an academic project at **Anurag University, Department of Computer Science and Engineering**.
-
-- Mogal Khaja Irfan Ali Baig
-
-## Project Documentation
-
-The project report provides detailed information about the system architecture, proposed methodology, implementation, experimental evaluation and results.
-
-## Acknowledgements
-
-We acknowledge the researchers and developers whose work on Federated Learning, PyTorch and privacy-preserving healthcare applications contributed to the development of this project.
-
----
-
-**Disclaimer:** This project is developed for academic and research purposes. Its predictions are not intended to replace professional medical diagnosis or clinical decision-making.
+MIT License - Educational/Research Use
